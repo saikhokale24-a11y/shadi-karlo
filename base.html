@@ -1,0 +1,431 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Perfect Match{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'matrimony/style.css' %}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a class="logo" href="{% url 'home' %}">❤️ Perfect Match</a>
+
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'search' %}">Find Matches</a>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'profile' user.username %}">My Profile</a>
+            <a href="{% url 'interests' %}">Interests</a>
+            <a href="{% url 'edit_profile' %}">Edit Profile</a>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="nav-button">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a class="nav-register" href="{% url 'register' %}">
+                Register
+            </a>
+        {% endif %}
+    </div>
+</nav>
+
+{% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer>
+    <h3>❤️ Perfect Match</h3>
+    <p>Find your perfect life partner.</p>
+    <p>© 2026 Perfect Match. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+{% extends 'matrimony/base.html' %}
+
+{% block title %}Perfect Match - Home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+        <h1>Find Your Perfect Life Partner ❤️</h1>
+
+        <p>
+            Thousands of profiles.
+            Genuine connections.
+            Beautiful relationships.
+        </p>
+
+        <a href="{% url 'register' %}" class="btn">
+            Register Free
+        </a>
+
+        <a href="{% url 'search' %}" class="btn btn-outline">
+            Explore Profiles
+        </a>
+    </div>
+
+</section>
+
+<section class="container">
+
+    <h2 class="section-title">Recently Joined Members</h2>
+
+    <div class="profile-grid">
+
+        {% for p in profiles %}
+
+        <div class="profile-card">
+
+            {% if p.photo %}
+                <img src="{{ p.photo.url }}" alt="Profile photo">
+            {% else %}
+                <div class="no-photo">❤️</div>
+            {% endif %}
+
+            <div class="card-content">
+
+                <h3>{{ p.user.username }}</h3>
+
+                <p>{{ p.age }} Years | {{ p.gender }}</p>
+                <p>📍 {{ p.city }}</p>
+                <p>🎓 {{ p.education|default:"Not specified" }}</p>
+
+                <a href="{% url 'profile' p.user.username %}"
+                   class="btn small-btn">
+                    View Profile
+                </a>
+
+            </div>
+        </div>
+
+        {% empty %}
+            <p>No profiles available yet.</p>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+{% extends 'matrimony/base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Create Your Account ❤️</h2>
+
+    <p>Join Perfect Match today.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button class="btn full-btn" type="submit">
+            Create Account
+        </button>
+    </form>
+
+    <p>
+        Already registered?
+        <a href="{% url 'login' %}">Login Here</a>
+    </p>
+
+</div>
+
+{% endblock %}
+{% extends 'matrimony/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Welcome Back ❤️</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <button type="submit" class="btn full-btn">
+            Login
+        </button>
+    </form>
+
+    <p>
+        Don't have an account?
+        <a href="{% url 'register' %}">Register Now</a>
+    </p>
+
+</div>
+
+{% endblock %}
+
+{% extends 'matrimony/base.html' %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Complete Your Profile ❤️</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn full-btn">
+            Save Profile
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
+{% extends 'matrimony/base.html' %}
+
+{% block title %}{{ member.username }} Profile{% endblock %}
+
+{% block content %}
+
+<div class="profile-details">
+
+    {% if profile.photo %}
+        <img src="{{ profile.photo.url }}" alt="Profile photo">
+    {% else %}
+        <div class="no-photo">❤️</div>
+    {% endif %}
+
+    <h1>{{ member.username }}</h1>
+
+    <p>{{ profile.age }} Years | {{ profile.gender }}</p>
+
+    <p>📍 {{ profile.city }}, {{ profile.state }}</p>
+
+    <p>Religion: {{ profile.religion|default:"Not specified" }}</p>
+
+    <p>Community: {{ profile.community|default:"Not specified" }}</p>
+
+    <p>Education: {{ profile.education|default:"Not specified" }}</p>
+
+    <p>Occupation: {{ profile.occupation|default:"Not specified" }}</p>
+
+    <p>Height: {{ profile.height|default:"Not specified" }}</p>
+
+    <h3>About Me</h3>
+
+    <p>{{ profile.about|default:"No description available." }}</p>
+
+    {% if member == request.user %}
+
+        <a href="{% url 'edit_profile' %}" class="btn">
+            Edit My Profile
+        </a>
+
+    {% else %}
+
+        <form method="POST"
+              action="{% url 'send_interest' member.id %}">
+            {% csrf_token %}
+
+            <button class="btn" type="submit"
+                    {% if interest_sent %}disabled{% endif %}>
+                {% if interest_sent %}
+                    Interest Already Sent
+                {% else %}
+                    ❤️ Send Interest
+                {% endif %}
+            </button>
+        </form>
+
+        <form method="POST"
+              action="{% url 'toggle_favourite' member.id %}">
+            {% csrf_token %}
+
+            <button class="btn btn-outline" type="submit">
+                {% if is_favourite %}
+                    Remove Favourite
+                {% else %}
+                    Add to Favourites
+                {% endif %}
+            </button>
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% extends 'matrimony/base.html' %}
+
+{% block title %}Find Matches{% endblock %}
+
+{% block content %}
+
+<section class="container">
+
+    <h1 class="section-title">Find Your Perfect Match ❤️</h1>
+
+    <form method="GET" class="search-form">
+
+        <input type="number" name="min_age"
+               placeholder="Minimum age" value="{{ min_age }}">
+
+        <input type="number" name="max_age"
+               placeholder="Maximum age" value="{{ max_age }}">
+
+        <select name="gender">
+            <option value="">All genders</option>
+            <option value="Male" {% if gender == 'Male' %}selected{% endif %}>Boy</option>
+            <option value="Female" {% if gender == 'Female' %}selected{% endif %}>Girl</option>
+        </select>
+
+        <input type="text" name="city"
+               placeholder="City" value="{{ city|default:'' }}">
+
+        <input type="text" name="religion"
+               placeholder="Religion" value="{{ religion|default:'' }}">
+
+        <input type="text" name="education"
+               placeholder="Education" value="{{ education|default:'' }}">
+
+        <button class="btn" type="submit">Search Matches</button>
+
+    </form>
+
+    <div class="profile-grid">
+
+        {% for p in profiles %}
+
+        <div class="profile-card">
+
+            {% if p.photo %}
+                <img src="{{ p.photo.url }}" alt="Profile photo">
+            {% else %}
+                <div class="no-photo">❤️</div>
+            {% endif %}
+
+            <div class="card-content">
+
+                <h3>{{ p.user.username }}</h3>
+
+                <p>{{ p.age }} Years | {{ p.gender }}</p>
+                <p>📍 {{ p.city }}</p>
+                <p>{{ p.religion }}</p>
+
+                <a href="{% url 'profile' p.user.username %}"
+                   class="btn small-btn">
+                    View Profile
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+            <p>No matching profiles found.</p>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% extends 'matrimony/base.html' %}
+
+{% block title %}Interest Requests{% endblock %}
+
+{% block content %}
+
+<section class="container">
+
+    <h1 class="section-title">Received Interests ❤️</h1>
+
+    {% for interest in received %}
+
+        <div class="interest-card">
+
+            <h3>{{ interest.sender.username }}</h3>
+
+            <p>Status: {{ interest.status }}</p>
+
+            <a class="btn small-btn"
+               href="{% url 'profile' interest.sender.username %}">
+                View Profile
+            </a>
+
+            {% if interest.status == 'Pending' %}
+
+                <form method="POST"
+                      action="{% url 'respond_interest' interest.id 'accept' %}">
+                    {% csrf_token %}
+                    <button class="btn" type="submit">Accept</button>
+                </form>
+
+                <form method="POST"
+                      action="{% url 'respond_interest' interest.id 'reject' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-outline" type="submit">Reject</button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <p>You have no interest requests yet.</p>
+    {% endfor %}
+
+    <h1 class="section-title">Sent Interests</h1>
+
+    {% for interest in sent %}
+
+        <div class="interest-card">
+            <h3>{{ interest.receiver.username }}</h3>
+            <p>Status: {{ interest.status }}</p>
+        </div>
+
+    {% empty %}
+        <p>You haven't sent any requests yet.</p>
+    {% endfor %}
+
+</section>
+
+{% endblock %}
+
